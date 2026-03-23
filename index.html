@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>生日快乐 - 终极修复版</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #1a1a2e, #16213e, #4a1c40);
+            height: 100vh;
+            overflow: hidden;
+            cursor: pointer;
+            user-select: none;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+
+        /* --- 星星背景 --- */
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.8;
+            animation: twinkle infinite alternate;
+            z-index: 0;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.3; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* --- 祝福语样式 - 强制高亮 --- */
+        .floating-text {
+            position: absolute;
+            color: #FFD700; /* 强制金色 */
+            font-size: 24px; /* 强制像素大小 */
+            font-weight: 900; /* 加粗 */
+            text-shadow: 2px 2px 4px #000000, 0 0 10px #FF69B4; /* 双重阴影，确保在任何背景都可见 */
+            pointer-events: none;
+            white-space: nowrap;
+            z-index: 9999; /* 强制最高层级 */
+            opacity: 0; /* 初始隐藏 */
+        }
+
+        /* --- 基础爱心形状 --- */
+        .heart {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: #ff4d6d;
+            transform: rotate(45deg);
+            box-shadow: 0 0 10px rgba(255, 77, 109, 0.6);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .heart::before,
+        .heart::after {
+            content: '';
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: #ff4d6d;
+            border-radius: 50%;
+        }
+
+        .heart::before { top: -20px; left: 0; }
+        .heart::after { left: -20px; top: 0; }
+
+        /* --- 背景飘落的爱心 --- */
+        .falling {
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-100px) rotate(45deg) scale(0.5); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(45deg) scale(1); opacity: 0; }
+        }
+
+        /* --- 点击生成的巨型爱心 --- */
+        .giant-heart {
+            width: 120px;
+            height: 120px;
+            background: #fff;
+            z-index: 10000;
+            transform: rotate(45deg) scale(0);
+            opacity: 0;
+            box-shadow: 0 0 30px #ff4d6d;
+        }
+
+        .giant-heart::before,
+        .giant-heart::after {
+            width: 120px;
+            height: 120px;
+            background: #fff;
+        }
+        
+        .giant-heart::before { top: -60px; left: 0; }
+        .giant-heart::after { left: -60px; top: 0; }
+
+        @keyframes pop-effect {
+            0% { transform: rotate(45deg) scale(0); opacity: 1; }
+            50% { transform: rotate(45deg) scale(1.2); opacity: 1; }
+            100% { transform: rotate(45deg) scale(1); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <script>
+        // 1. 生成星星背景
+        function createStars() {
+            for (let i = 0; i < 50; i++) {
+                const star = document.createElement('div');
+                star.classList.add('star');
+                const size = Math.random() * 3 + 1;
+                star.style.width = size + 'px';
+                star.style.height = size + 'px';
+                star.style.left = Math.random() * 100 + 'vw';
+                star.style.top = Math.random() * 100 + 'vh';
+                star.style.animationDuration = (Math.random() * 2 + 1) + 's';
+                document.body.appendChild(star);
+            }
+        }
+        createStars();
+
+        // 2. 祝福语列表
+        const blessings = [
+            "生日快乐", "天天开心", "万事胜意", "前程似锦",
+            "未来可期", "平安喜乐", "得偿所愿", "岁岁欢愉",
+            "心想事成", "好运连连", "永远年轻", "暴富暴美",
+            "无忧无虑", "光芒万丈", "一生被爱", "不负韶华"
+        ];
+
+        // 3. 生成随机祝福语 - 使用JS控制动画
+        function createFloatingText() {
+            const text = document.createElement('div');
+            text.classList.add('floating-text');
+            text.innerText = blessings[Math.floor(Math.random() * blessings.length)];
+            
+            // 随机位置
+            text.style.left = Math.random() * 90 + 'vw';
+            text.style.top = Math.random() * 80 + 'vh';
+            
+            // 随机颜色
+            const colors = ['#FFD700', '#FF69B4', '#FFFFFF', '#FF6347'];
+            text.style.color = colors[Math.floor(Math.random() * colors.length)];
+            
+            document.body.appendChild(text);
+            
+            // --- 核心修复：使用JS控制透明度动画 ---
+            let opacity = 0;
+            let direction = 1;
+            let life = 0;
+            
+            const animateText = () => {
+                // 淡入
+                if (life < 50) {
+                    opacity += 0.05;
+                    if (opacity >= 1) opacity = 1;
+                }
+                // 保持显示一段时间
+                else if (life < 150) {
+                    // opacity 保持 1
+                }
+                // 淡出
+                else {
+                    opacity -= 0.05;
+                    if (opacity <= 0) {
+                        opacity = 0;
+                        text.remove();
+                        return; // 停止动画
+                    }
+                }
+                
+                text.style.opacity = opacity;
+                life++;
+                requestAnimationFrame(animateText);
+            };
+            
+            requestAnimationFrame(animateText);
+        }
+
+        // 每600毫秒生成一个祝福语
+        setInterval(createFloatingText, 600);
+
+        // 4. 背景自动掉落爱心
+        function createFallingHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart', 'falling');
+            heart.style.left = Math.random() * 100 + 'vw';
+            const duration = (Math.random() * 3 + 2) + 's';
+            heart.style.animationDuration = duration;
+            const scale = Math.random() * 0.5 + 0.5;
+            heart.style.transform = `rotate(45deg) scale(${scale})`;
+            
+            const colors = ['#ff4d6d', '#ff9a9e', '#fecfef', '#ff6b6b', '#ffd700'];
+            heart.style.background = colors[Math.floor(Math.random() * colors.length)];
+            heart.style.boxShadow = `0 0 10px ${heart.style.background}`;
+            
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 5000);
+        }
+        setInterval(createFallingHeart, 100);
+
+        // 5. 点击生成巨型爱心
+        document.addEventListener('click', function(e) {
+            const giantHeart = document.createElement('div');
+            giantHeart.classList.add('heart', 'giant-heart');
+            giantHeart.style.left = (e.clientX - 60) + 'px';
+            giantHeart.style.top = (e.clientY - 60) + 'px';
+            giantHeart.style.animation = 'pop-effect 0.8s ease-out forwards';
+            document.body.appendChild(giantHeart);
+            setTimeout(() => giantHeart.remove(), 800);
+        });
+    </script>
+</body>
+</html>
